@@ -6,9 +6,12 @@ import ca.yorku.cmg.lob.stockexchange.events.NewsBoard;
 import ca.yorku.cmg.lob.trader.Trader;
 
 
-// An trading agent that receives news and reacts by submitting ask or bid orders.
+/**
+ * A trading agent that receives news and reacts by submitting ask or bid orders.
+ * Implements INewsObserver to receive push notifications from NewsBoard (Observer pattern).
+ */
 
-public abstract class TradingAgent {
+public abstract class TradingAgent implements INewsObserver {
 	protected Trader t;
 	protected StockExchange exc;
 	protected NewsBoard news;
@@ -30,6 +33,9 @@ public abstract class TradingAgent {
 
 		// Ensures each trader has their own strategy
 		this.strategy = strategy;
+
+		// Observer pattern: register for news updates at creation time
+		n.registerObserver(this);
 	}
 	
 	/**
@@ -75,6 +81,18 @@ public abstract class TradingAgent {
 
 		// Works as long as strategy is the type ITradingStrategy.
 		strategy.actOnEvent(e, pos, price);
+	}
+
+
+	/**
+	 * Observer pattern: called by NewsBoard when a new event is dispatched.
+	 * @param e pushed by the NewsBoard.
+ 	*/
+	@Override
+	public void update(Event e) {
+
+    examineEvent(e);
+
 	}
 	
 	
