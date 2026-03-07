@@ -5,24 +5,31 @@ import ca.yorku.cmg.lob.stockexchange.events.Event;
 import ca.yorku.cmg.lob.stockexchange.events.NewsBoard;
 import ca.yorku.cmg.lob.trader.Trader;
 
-/**
- * An trading agent that receives news and reacts by submitting ask or bid orders.
- */
+
+// An trading agent that receives news and reacts by submitting ask or bid orders.
+
 public abstract class TradingAgent {
 	protected Trader t;
 	protected StockExchange exc;
 	protected NewsBoard news;
+
+	// Strategy pattern: delegates trading behavior to an ITradingStrategy object
+	private ITradingStrategy strategy;
 	
 	/**
 	 * Constructor
 	 * @param t The {@linkplain Trader} object associated with the agent.
 	 * @param e The {@linkplain StockExchange} object at which the agent has an account and trades in. 
 	 * @param n The {@linkplain NewsBoard} object that generates news events.
+	 * @param strategy that defines how this agent reacts to events.
 	 */
-	public TradingAgent(Trader t, StockExchange e, NewsBoard n) {
+	public TradingAgent(Trader t, StockExchange e, NewsBoard n, ITradingStrategy strategy) {
 		this.t=t;
 		this.exc = e;
 		this.news = n;
+
+		// Ensures each trader has their own strategy
+		this.strategy = strategy;
 	}
 	
 	/**
@@ -59,12 +66,16 @@ public abstract class TradingAgent {
 	
 	
 	/**
-	 * Act in response to a news {@linkplain Event}. Exact reaction strategy to be implemented by specialized agents.
+	 * (New) Acts in response to news @param e. Delegates to the assigned ITradingStrategy.
 	 * @param e The {@linkplain Event} in question
 	 * @param pos The position (number of units) of the trader to the ticker that is mentioned in the Event.
 	 * @param price The current price of the relevant ticker. 
 	 */
-	protected abstract void actOnEvent(Event e, int pos, int price);
+	protected void actOnEvent(Event e, int pos, int price){
+
+		// Works as long as strategy is the type ITradingStrategy.
+		strategy.actOnEvent(e, pos, price);
+	}
 	
 	
 	
